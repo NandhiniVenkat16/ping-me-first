@@ -1,0 +1,10 @@
+{
+  "name": "ping-me-first",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test tests/logic.test.js tests/db.test.js"
+  },
+  "devDependencies": { "@electric-sql/pglite": "^0.2.17" }
+}
