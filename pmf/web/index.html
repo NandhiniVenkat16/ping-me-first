@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ping Me First</title>
+<meta name="description" content="Get a loud alert the moment a price drops or booking opens.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1d1b19;--mut:#6b655e;--line:#e8e2d9;--acc:#e8590c;--accT:#fff;--soft:#fff0e6;--ok:#2b8a3e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161412;--card:#221f1c;--ink:#f3eee8;--mut:#a59d93;--line:#37322d;--acc:#ff7a33;--accT:#1a0f08;--soft:#3a2417;--ok:#69db7c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161412;--card:#221f1c;--ink:#f3eee8;--mut:#a59d93;--line:#37322d;--acc:#ff7a33;--accT:#1a0f08;--soft:#3a2417;--ok:#69db7c;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:440px;margin:0 auto;padding:20px 16px 96px}
+h1{font-size:26px;line-height:1.15;margin:6px 0 4px}h2{font-size:20px;margin:0 0 4px}p{margin:0}
+.mut{color:var(--mut);font-size:14px}.brand{font-weight:700;color:var(--acc);letter-spacing:.2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tile:hover{border-color:var(--acc)}.tile b{display:block;margin-top:6px}.tile span.e{font-size:26px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:8px}
+input:focus{outline:2px solid var(--acc);border-color:transparent}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;background:var(--acc);color:var(--accT);cursor:pointer;margin-top:14px}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;cursor:pointer}
+.chip.on{background:var(--acc);color:var(--accT);border-color:var(--acc)}
+.sum{background:var(--soft);border-radius:12px;padding:12px;margin-top:14px;font-size:15px}
+.err{color:#e03131;font-size:14px;margin-top:6px}
+.steps{display:flex;gap:6px;margin:10px 0 16px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--acc)}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--acc)}
+.pill.ok{color:var(--ok)}.list{display:grid;gap:10px;margin-top:14px}
+.sw{position:relative;width:46px;height:28px;flex:none;border:0;border-radius:99px;background:var(--line);cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--acc)}.sw.on::after{left:21px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:200px;border:0;background:none;font:inherit;color:var(--mut);padding:8px;border-radius:12px;cursor:pointer}
+nav button.on{color:var(--acc);background:var(--soft);font-weight:700}
+#alarm{position:fixed;inset:0;z-index:20;background:var(--acc);color:var(--accT);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+#alarm[hidden]{display:none}#alarm .bell{font-size:72px;animation:p 1s infinite}
+@keyframes p{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.15) rotate(-8deg)}75%{transform:scale(1.15) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){#alarm .bell{animation:none}}
+#alarm .big{background:var(--accT);color:var(--acc);border:0;border-radius:18px;padding:18px 24px;font:inherit;font-size:20px;font-weight:800;width:100%;max-width:360px;cursor:pointer}
+#alarm .sm{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+#alarm .chips{justify-content:center}#alarm .chip{background:rgba(255,255,255,.2);color:inherit;border-color:transparent}
+</style></head><body>
+<div id="app"><p class="mut" style="padding:24px">Loading…</p></div><div id="alarm" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>

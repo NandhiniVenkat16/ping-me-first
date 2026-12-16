@@ -1,0 +1,10 @@
+project_id = "ping-me-first"
+
+[auth]
+enable_anonymous_sign_ins = true   # people can use the app instantly, no signup
+
+[functions.check-alerts]
+verify_jwt = false                 # protected by the x-cron-secret header instead
+
+[functions.send-test]
+verify_jwt = true
