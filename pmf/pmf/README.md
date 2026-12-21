@@ -1,71 +1,63 @@
 # OnCue
 
-*Set a condition. Get an alert.*
+*Set a condition. Get an alert.* OnCue watches web pages (movie bookings, prices, stock, slots, any text) and alerts you the moment your condition is met. It tells you honestly when a page cannot be watched.
 
-Get a loud alert the moment a price drops, tickets open, movie seats appear, or a course/slot becomes available.
-
-**Stack (all free tiers):** Supabase Free (database, anonymous login, scheduled checks) · Cloudflare Pages (the app) · GitHub (code + CI) · Resend free (email)
+**Stack:** static front end on a Cloudflare Worker (`oncue`) · Supabase (Postgres, Auth, Realtime, Edge Functions, pg_cron) · GitHub.
 
 ```
-web/                       the app (static files) -> Cloudflare Pages
-supabase/migrations/       database, security rules (RLS), free-plan housekeeping
+web/                         the app (no build step). index.html, css/, js/, fonts/, assets/, _headers
+supabase/migrations/         001 init, 002 free-plan + seats, 003 OnCue v2 (this release)
 supabase/functions/
-  check-alerts/            checks each due page ONCE, fires alerts, notifies
-  send-test/               "Preview alert" button
-  _shared/                 page reading, robots.txt, SSRF guard, notifications
-supabase/cron.sql          schedules the checker + daily cleanup (run once)
-tests/                     19 tests (logic + the real migrations in an in-memory Postgres)
+  check-alerts/              scheduled: reads each due page once, classifies access, updates watches, notifies
+  analyze-url/               public: "what would OnCue do with this link?" (rate-limited)
+  send-test/                 Settings: sends one real test notification on one channel
+  _shared/                   access classifier, page reading, robots.txt, SSRF guard, notifications
+tests/                       logic, monitoring engine, database (real migrations), and real-browser tests
+design/                      design system (source of truth)      docs/audit.md   audit and decisions
 ```
 
-## Alert types
-Price drop · Tickets open (new release booking opens) · **Movie seats** (seats for a specific show, including cancellations on a sold-out show) · Back in stock · Sale starts · Course seats · Slots & registrations.
-Movie seats understands "2 seats, evening, Brookefields": it only fires when at least that many seats are shown. After it fires, tap **Watch again** to keep waiting for cancellations.
+## Deploy this release (do staging first if you can)
+**0. Read the impact.** The migration is additive: nothing is dropped, no data is lost. One behaviour change: **creating a new watch now needs a real account** (database policy). Existing guests keep their watches and can pause, edit and delete them. To undo only that rule later:
+`drop policy "insert own alerts" on public.alerts; create policy "insert own alerts" on public.alerts for insert to authenticated with check ((select auth.uid()) = user_id);`
 
-## Setup (about 30 minutes)
+**1. Database.** Open `supabase/migrations/20261220000000_oncue_v2.sql` on GitHub, copy all, paste into Supabase **SQL Editor** and Run once. Then run `select count(*) from public.check_history;` (should return 0, not an error).
 
-### 1. Supabase (Free plan)
-1. Create a project. Note the **Project ref**, **anon key**, **DB password**.
-2. **Authentication → Sign In / Providers → enable "Allow anonymous sign-ins".**
-3. **Authentication → SMTP Settings → enable Custom SMTP using Resend** (host `smtp.resend.com`, port 465, user `resend`, password = your Resend API key). **This is required**: Supabase's built-in email sends only 2 emails an hour and only to your own team's addresses, so confirmation emails to real users would fail.
-4. Recommended: **Authentication → Attack Protection → enable CAPTCHA (Cloudflare Turnstile)** so bots can't mass-create anonymous accounts.
-5. From this folder:
-   ```
-   supabase login
-   supabase link --project-ref YOUR_PROJECT_REF
-   supabase db push
-   supabase secrets set CRON_SECRET=your-long-random-string RESEND_API_KEY=re_xxx RESEND_FROM="OnCue <alerts@yourdomain.com>"
-   supabase functions deploy check-alerts --no-verify-jwt
-   supabase functions deploy send-test
-   ```
-6. Edit `supabase/cron.sql` (project ref + same secret) and run it once in the **SQL editor**.
+**2. Functions.** In the Codespace terminal, one command at a time (replace the ref):
+```
+npx supabase@latest functions deploy check-alerts --no-verify-jwt --use-api --yes --project-ref YOUR_REF
+npx supabase@latest functions deploy analyze-url --use-api --yes --project-ref YOUR_REF
+npx supabase@latest functions deploy send-test --use-api --yes --project-ref YOUR_REF
+```
+Your token needs **Edge Functions: read and write**. The cron job from before keeps working unchanged.
 
-### 2. The app
-1. Put your Supabase URL and anon key in `web/config.js` (public by design).
-2. Push to GitHub. In **Cloudflare → Workers & Pages → Create → Pages → Connect to Git**: no framework, no build command, output directory `web`.
-3. In Supabase **Authentication → URL Configuration**, set the Site URL to your Pages address.
+**3. Supabase Auth settings.**
+- *URL Configuration:* Site URL = your Worker address; add it (and `https://YOUR-WORKER/`) to Redirect URLs.
+- *Providers, Email:* on, **Confirm email** on. *Custom SMTP* (Resend) is required for confirmation emails to real users.
+- *Providers, Google:* create an OAuth client in Google Cloud Console (Web application). Authorised redirect URI = `https://YOUR_REF.supabase.co/auth/v1/callback`. Paste the client ID and secret into Supabase. Until this is done, the Google button shows "not available right now".
+- Keep **Allow anonymous sign-ins** on so existing guest users are not locked out.
+- Optional function secrets: `RESEND_API_KEY`, `RESEND_FROM`, `SITE_URL` (for the email settings link), `DAILY_EMAIL_CAP`.
 
-### 3. Optional GitHub automation
-`ci.yml` runs the tests on every push. `deploy-supabase.yml` deploys database/functions on change (secrets: `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_REF`). `keepalive.yml` is an optional twice-weekly ping (secrets: `SUPABASE_URL`, `SUPABASE_ANON_KEY`).
+**4. Front end.**
+```
+cd /workspaces/Ping-me && unzip -o oncue-v2.zip && rm -f pmf/web/app.js && git add -A && git commit -m "OnCue v2" && git push
+```
+The zip does not contain `web/config.js`, so your Supabase keys are untouched. Cloudflare rebuilds on push.
 
-## Built for the Supabase Free plan
-Limits below are from Supabase's pricing page (checked December 2026; re-check, they change):
+**5. Cloudflare checks (I could not see these).** Worker `oncue` should serve the `web` folder as static assets (reference `wrangler.jsonc`: `{"name":"oncue","compatibility_date":"2026-12-01","assets":{"directory":"./web"}}`). If your repo root is `Ping-me`, the build root or assets path must point at `pmf/web`. `_headers` (security headers and CSP) is honoured by Worker static assets.
 
-| Free limit | How this project stays inside it |
-|---|---|
-| 500,000 function calls / month | The scheduler only calls the function **when a page is actually due** (`WHERE EXISTS due_targets`), not blindly every minute. |
-| 500 MB database | A daily job deletes old triggered alerts (30 days), unlinked alerts (14 days), unused pages, and long-inactive anonymous users. |
-| 200 live Realtime connections | The app connects only while the tab is visible **and** something is being watched; otherwise it polls every 30s. |
-| 5 GB bandwidth | Responses are tiny; pages are fetched once and shared between all watchers. |
-| Function CPU/time caps | Max 15 pages per run, 512 KB per page, a 100s deadline, one request at a time per website. |
-| Resend free email cap (~100/day) | A daily email budget (default 80). **Push alerts are unlimited**, so email is the backup channel. |
-| **Pauses after 1 week of inactivity** | Not fixable on Free. If nobody uses the app for a week it pauses and alerts stop until you restore it. `keepalive.yml` may help but is not guaranteed. Upgrade once people depend on it. |
+**6. Prove it works (live checks I could not run).**
+(a) SQL Editor: run the "knock" test from the setup notes and confirm `status_code = 200`. **If this is still 401, no scheduled checks run.**
+(b) Sign up with email, confirm, start a watch from the homepage.
+(c) Paste a real product page and check the analysis. (d) Settings: send a test on each channel. (e) Google sign-in.
 
-## Security
-Users can only read and change their own alerts (verified by tests). They can set only the fields they should; status, results and the watched address are server-controlled. The server obeys robots.txt, rate-limits per site, and refuses internal addresses.
+## What was tested here, and how
+| Suite | Result | Notes |
+|---|---|---|
+| Database (all 3 migrations, in-memory Postgres) | 19 pass (10 earlier + 9 for v2) | RLS, column grants, anonymous gate, dedupe, rate limit, atomic claim, cleanup |
+| Logic | 9 pass | Page reading, evaluation, robots.txt, SSRF helpers |
+| Monitoring engine (fixtures) | 17 pass | Cloudflare / CAPTCHA / login / JS-only / 429 / 404 / 5xx pages, intervals and backoff, analysis, change detection, booking-link trust |
+| Edge Functions | Type-checked with Deno | Not executed against live Supabase |
+| **Real browser** (headless Chromium, real CSP) | 119 pass (run: `cd tests/browser && npm i && node run.mjs`) | 119 checks at 360, 390, 768, 1024 and 1440 px | Backend is an in-memory stand-in, so this proves the UI, not your live configuration |
 
-## Known limits
-1. **Big shopping and ticketing sites (BookMyShow, Flipkart, etc.) often block server-side checks or load seats with JavaScript.** Those alerts show a clear message instead of failing silently. The fix is a browser extension that checks pages in the user's own browser; the database is ready for it. Seat alerts work best on pages that show availability in the page itself or in structured data.
-2. Anonymous users who clear their browser data lose their alerts until they add an email (a "sign in with email" screen is the next step).
-3. Not built yet: WhatsApp/SMS/phone-call alerts (paid providers), web push, searching by name instead of a link.
-4. `Deno.resolveDns` is a best-effort internal-address check; Supabase's runtime isolation is the main protection.
-5. The database and logic are tested here, and the functions are type-checked, but this has **not** been run against a live Supabase project. Test with one alert on a page you control first.
+## Known limitations
+Browser extension, web push and WhatsApp are not built (Settings says so). Sites that block servers or render with JavaScript show as Blocked or Requires browser access. Google, email delivery, live cron, Realtime and live page fetching are unverified until you complete step 6. The logo files are raster (the supplied SVG wraps a bitmap).

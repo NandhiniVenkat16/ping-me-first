@@ -86,3 +86,25 @@ The scheduled check returned **HTTP 401** in your manual test, meaning the funct
 2. The repo may contain edits beyond `web/config.js` (the owner was unsure). **Before applying any update, never overwrite `web/config.js`; update packages ship without it.**
 3. A free **staging** Supabase project is available.
 4. **OnCue** is the new name everywhere. Logo supplied; applied to the app, favicon and install icons. Tagline: "Set a condition. Get an alert."
+
+---
+# Audit v2 and what changed (December 2026)
+
+**Scope note.** I audited the project files supplied to me (not your live GitHub, Supabase or Cloudflare accounts). Hosting is a Cloudflare **Worker named `oncue`** serving static assets; I could not see its build settings or any Wrangler file, so those are listed as checks for you.
+
+## Findings and what was done
+| Area | Finding | Action |
+|---|---|---|
+| Blocked sites | The old checker treated any non-OK reply as a generic error, and a page that returned a CAPTCHA or Cloudflare challenge with HTTP 200 could look like a successful read | New classifier: Cloudflare challenge (header and page), CAPTCHA, login wall, JavaScript-only page, rate limit (honours Retry-After), 404, 5xx, robots.txt. Only a readable page counts as a successful check |
+| Honest states | 4 coarse states | Active, Limited, Blocked, Retrying, Requires browser access, Paused, Condition detected, each with a reason; "Waiting for first check" until a real read |
+| Polling | Fixed 60 s for every page | Per-state intervals: blocked 6 h, JS/login 12 h, not found 3 h, rate-limited per Retry-After, errors back off up to 1 h; ETag / Last-Modified conditional requests; one atomic claim per page so overlapping runs cannot duplicate checks |
+| Change detection | None | Price, availability, seat and booking-link changes recorded per page and shown on each watch; history logged on change plus one heartbeat an hour (database stays small) |
+| Auth gate | Anonymous sessions could create watches | Creating a watch now requires a real account, enforced by a database policy and by the UI. Existing anonymous users keep seeing, pausing, editing and deleting what they have |
+| Notifications | ntfy and plain email only; no record of delivery | In-app, email and ntfy with per-user preferences, a delivery log (sent, failed, skipped, with reason), de-duplication per alert/event/channel, retries (3 within an hour), and a real "send a test" per channel |
+| ntfy | Inspected: posts to a topic on ntfy.sh (or `NTFY_SERVER`) | **Kept as an optional channel.** It works today with no setup. Caveat: alert text passes through the public ntfy server, and the random topic acts as a password |
+| XSS / CSP | Inline handlers forced `unsafe-inline` scripts | Rewritten with escaped templates and event delegation. CSP is now `script-src 'self' cdn.jsdelivr.net` and `style-src 'self'`, verified with zero violations in the browser tests |
+| Analyse before signing in | Did not exist | `analyze-url` function: rate-limited per visitor and globally, SSRF and robots protections, returns only a small summary, never the page |
+| Browser push, WhatsApp | Not implemented | Shown in Settings as not available, switch disabled, with the reason. Not claimed as working |
+
+## Not done yet
+Browser extension; web push; WhatsApp (paid, needs your approval); per-watch channel overrides; JavaScript-rendered page reading; a true vector logo.

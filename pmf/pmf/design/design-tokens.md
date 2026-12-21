@@ -1,120 +1,87 @@
-# Design tokens
+# Design tokens (v2, warm direction)
 
-Tokens are named by **meaning**, not by colour. Components may only use semantic tokens. Raw hex values appear only in this file and in the CSS variable definitions that mirror it.
+Tokens are named by meaning. Components use semantic tokens only; raw hex values live in `web/css/oncue.css` and here.
 
-## Colour: light "Paper" / dark "House lights down"
-Brand colours come from the supplied OnCue logo: **Navy `#11244B`** and **Cue Blue `#2368F5`** (tagline slate `#4B5B75`). Light surfaces are a warm paper; dark surfaces are a deep navy-black.
+## Colour
+Sampled from the reference image (page gradient `#FDD182` to `#F6E99C`, cream surface `#FAF5F3`, coral `#F79067`, burgundy `#3E0909`), then adjusted where accessibility required it.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#F5F2EA` | `#0A1122` | Page |
-| `--surface` | `#FCFBF7` | `#121B30` | Raised objects (dialog, poster row) |
-| `--sunken` | `#EAE6DA` | `#060B17` | Input wells, skeletons |
-| `--ink` | `#11244B` | `#E9EEF8` | Primary text and primary button fill (OnCue Navy) |
-| `--ink-muted` | `#4B5B75` | `#9FB0CC` | Secondary text (the logo tagline slate) |
-| `--rule` | `#D8D3C4` | `#223052` | Decorative hairlines between rows |
-| `--rule-strong` | `#76809A` | `#5F7196` | Input borders, essential boundaries |
-| `--brand` | `#2368F5` | `#4C86FF` | Logo blue: wordmark, focus accents, large graphics. **Not for small text** |
-| `--link` | `#1B50C9` | `#7AA6FF` | Links and small blue text |
-| `--brand-wash` | `#E7EEFC` | `#16264A` | Selected/active backgrounds |
-| `--on-brand` | `#FFFFFF` | `#0A1122` | Text on a brand-blue fill |
-| `--go` | `#0B6B35` | `#47D98A` | Available/fired mark and text |
-| `--go-wash` | `#D6EFDF` | `#12301F` | Background of an available row |
-| `--standby` | `#7A4F00` | `#F2B33D` | Waiting mark and text |
-| `--standby-wash` | `#F6E4B8` | `#3A2C0D` | Background of a waiting notice |
-| `--fault` | `#A82219` | `#FF8077` | Failed mark, errors, destructive |
-| `--fault-wash` | `#F4D5CF` | `#3D1714` | Background of an error notice |
-| `--on-ink` | `#F5F2EA` | `#0A1122` | Text on the primary (ink) button |
-| `--focus` | `#11244B` | `#E9EEF8` | Focus ring |
+| `--bg-top / --bg-bot` | `#FDD182` to `#F6E99C` | `#1F1211` to `#170D0C` | Page background: a soft top-to-bottom yellow gradient (sampled from the reference) |
+| `--surface` | `#FBF7F4` | `#2A1A18` | Cards and sheets (cream) |
+| `--raised` | `#FFFFFF` | `#34211F` | Inputs, nested surfaces (white) |
+| `--sunken` | `#F1E7DF` | `#150B0A` | Chips, wells, skeletons |
+| `--ink` | `#36201F` | `#F8EDE6` | Primary text (warm dark brown) |
+| `--muted` | `#6E5550` | `#CDB5AA` | Secondary text |
+| `--rule-strong` | `#8F7A72` | `#8C7167` | Input borders and essential boundaries |
+| `--burgundy` | `#3E0909` | `#5A1C1C` | Navigation pill, dark buttons |
+| `--on-burgundy` | `#FBF3EC` | `#FBF3EC` | Text and icons on burgundy |
+| `--coral` | `#F79067` | `#FF9A74` | Primary button fill, selected pills, highlights |
+| `--on-coral` | `#3A1111` | `#2A0D0D` | Text on coral (dark burgundy, see note) |
+| `--coral-text` | `#B23F18` | `#FFA886` | Links and small coral text |
+| `--coral-wash` | `#FDE1D3` | `#4A2417` | Icon badges, example chips |
+| `--go / --go-wash` | `#1F6B3F` / `#D5E5D0` | `#7BD99B` / `#17301F` | Active, detected (sage green) |
+| `--warn / --warn-wash` | `#8A5200` / `#FBE3A8` | `#F2B33D` / `#3A2C0D` | Limited, retrying (amber) |
+| `--fault / --fault-wash` | `#A82219` / `#F8D9D2` | `#FF8077` / `#3D1714` | Blocked, errors |
+| `--info / --info-wash` | `#1F4F9A` / `#D3E1F5` | `#8DB4F5` / `#16264A` | Requires browser access (blue) |
 
-### Verified contrast (computed with WCAG 2.x relative luminance; 26 pairs, 0 failures)
+### Verified contrast (WCAG 2.x, computed; 29 pairs, 0 failures)
 | Pair | Light | Dark | Needed |
 |---|---|---|---|
-| ink on bg | 13.62 | 16.17 | 4.5 |
-| ink on surface | 14.72 | 14.73 | 4.5 |
-| muted on bg | 6.15 | 8.56 | 4.5 |
-| muted on surface | 6.64 | 7.80 | 4.5 |
-| muted on sunken | 5.51 | 8.95 | 4.5 |
-| link on bg | 6.18 | 7.82 | 4.5 |
-| link on surface | 6.68 | 7.12 | 4.5 |
-| link on sunken | 5.54 | 8.17 | 4.5 |
-| link on brand-wash | 5.94 | 6.19 | 4.5 |
-| text on brand button | 4.81 | 5.52 | 4.5 |
-| brand vs bg (wordmark, focus, graphics) | 4.30 | 5.52 | 3.0 |
-| go on bg | 5.92 | 10.36 | 4.5 |
-| standby on bg | 6.37 | 10.12 | 4.5 |
-| fault on bg | 6.46 | 7.71 | 4.5 |
-| rule-strong on bg (input border) | 3.53 | 3.84 | 3.0 |
-| rule-strong on surface | 3.81 | 3.50 | 3.0 |
-| ink on go-wash | 12.54 | 12.29 | 4.5 |
-| ink on standby-wash | 12.13 | 11.68 | 4.5 |
-| ink on fault-wash | 11.08 | 13.56 | 4.5 |
-| muted on go-wash | 5.66 | 6.51 | 4.5 |
-| muted on standby-wash | 5.47 | 6.18 | 4.5 |
-| muted on fault-wash | 5.00 | 7.18 | 4.5 |
-| go on go-wash (mark) | 5.45 | 7.87 | 3.0 |
-| standby on standby-wash (mark) | 5.67 | 7.30 | 3.0 |
-| fault on fault-wash (mark) | 5.25 | 6.47 | 3.0 |
-| bg on ink (primary button text) | 13.62 | 16.17 | 4.5 |
+| ink on bg-top | 10.57 | 15.83 | 4.5 |
+| ink on bg-bottom | 12.33 | 16.60 | 4.5 |
+| ink on surface | 14.25 | 14.49 | 4.5 |
+| ink on raised | 15.18 | 13.19 | 4.5 |
+| muted on bg-top | 4.75 | 9.36 | 4.5 |
+| muted on bg-bottom | 5.54 | 9.81 | 4.5 |
+| muted on surface | 6.40 | 8.56 | 4.5 |
+| muted on raised | 6.82 | 7.80 | 4.5 |
+| muted on sunken | 5.60 | 9.95 | 4.5 |
+| on-coral text on coral (primary button) | 7.21 | 8.72 | 4.5 |
+| coral-text on surface | 5.45 | 8.89 | 4.5 |
+| coral-text on raised | 5.81 | 8.09 | 4.5 |
+| coral-text on coral-wash | 4.67 | 7.20 | 4.5 |
+| on-burgundy on burgundy (nav, buttons) | 15.33 | 11.83 | 4.5 |
+| coral on burgundy (active icon) | 7.32 | 6.26 | 3.0 |
+| go on surface | 6.10 | 9.72 | 4.5 |
+| go on go-wash | 4.93 | 8.28 | 4.5 |
+| warn on surface | 6.00 | 8.97 | 4.5 |
+| warn on warn-wash | 5.07 | 7.30 | 4.5 |
+| fault on surface | 6.78 | 6.83 | 4.5 |
+| fault on fault-wash | 5.45 | 6.47 | 4.5 |
+| info on surface | 7.46 | 7.92 | 4.5 |
+| info on info-wash | 6.00 | 7.08 | 4.5 |
+| ink on go-wash | 11.53 | 12.34 | 4.5 |
+| ink on info-wash | 11.46 | 12.94 | 4.5 |
+| ink on warn-wash | 12.04 | 11.80 | 4.5 |
+| ink on fault-wash | 11.46 | 13.71 | 4.5 |
+| rule-strong on surface (input border) | 3.79 | 3.71 | 3.0 |
+| rule-strong on raised | 4.04 | 3.38 | 3.0 |
 
-**Rules that come from these numbers**
-1. The exact logo blue is **4.30:1** on the light page, enough for the wordmark, focus ring and large graphics (3:1) but **not for small text**. Small blue text and links use `--link`.
-2. In light mode, never use bright green or amber *fills* as lone status marks (they measured 2.08 and 1.82 against the page). Status marks use the darker `--go / --standby / --fault`; large areas use the `*-wash` tokens with ink text.
-3. `--rule` is decorative only. Anything a user must perceive (input borders) uses `--rule-strong`.
-4. Blue is the flat brand colour only. **No gradients.**
+**Findings that changed the design**
+1. The reference puts white text on coral. Measured: **2.30:1**, which fails. OnCue uses dark burgundy text on coral (7.21:1).
+2. Coral is too light for small text on cream, so links and small coral text use `--coral-text`.
+3. The logo's exact blue is 4.51:1 on cream and 3.35:1 on the yellow. That is fine for the large wordmark (3:1) but not for small text, so blue is used only in the logo.
+4. Status is never colour alone: every state has an icon and a text label.
 
-## Typography tokens
-| Token | Value |
-|---|---|
-| `--font-display` | `"Fraunces", "Noto Serif Tamil", Georgia, serif` |
-| `--font-ui` | `"Instrument Sans", "Noto Sans Tamil", system-ui, sans-serif` |
-| `--font-mono` | `"JetBrains Mono", ui-monospace, Menlo, monospace` (use `font-variant-numeric: tabular-nums`) |
-| `--text-xs` | 12 px / 16 (mono labels only) |
-| `--text-sm` | 14 px / 20 |
-| `--text-base` | 16 px / 24 (minimum for form inputs, prevents iOS zoom) |
-| `--text-lg` | 18 px / 26 |
-| `--text-xl` | 24 px / 30 (display, section titles) |
-| `--text-2xl` | clamp(32px, 7vw, 56px) / 1.05 (display, page title, once per page) |
-| `--text-3xl` | clamp(40px, 9vw, 88px) / 1.0 (home headline only) |
-| Weights | Fraunces 400, 600 (+ italic 400); Instrument Sans 400, 600; JetBrains Mono 400, 500 |
+## Typography
+**Plus Jakarta Sans** (variable, open licence), self-hosted: `latin` (27 KB) plus `latin-ext` (22 KB, needed for the rupee sign) = **49 KB**, `font-display: swap`. Fallback: system UI and Noto Sans Tamil.
+| Token | Size / line | Use |
+|---|---|---|
+| h1 | clamp(32px, 8vw, 60px) / 1.1, 700, -0.02em | One per page |
+| h1 small | clamp(22px, 5vw, 32px) | Detail and analysis pages |
+| h2 | clamp(22px, 4vw, 28px) | Section titles |
+| h3 | 18px / 1.25 | Card titles |
+| body | 16px / 1.5 | Default (inputs never go below 16px) |
+| small | 14px | Helper text |
+| chip | 12px, 700 | Chips and labels |
+Numerals are tabular.
 
-## Spacing (4 px base)
-`--space-0: 0` · `-1: 4` · `-2: 8` · `-3: 12` · `-4: 16` · `-5: 24` · `-6: 32` · `-7: 48` · `-8: 64` · `-9: 96` (px)
-
-## Radius
-`--radius-0: 0` (rules, ledger rows) · `--radius-1: 2px` (buttons, inputs, chips) · `--radius-2: 6px` (dialogs, sheets, poster) · `--radius-dot: 50%` (cue dot only).
-No pill-shaped buttons and no radius above 6 px.
-
-## Elevation
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--elev-0` | none | none | Everything by default |
-| `--elev-1` | `0 1px 0 var(--rule)` | same | Sticky headers, tab bar top edge |
-| `--elev-2` | `0 8px 24px rgb(22 20 15 / .14)` | border `1px solid var(--rule-strong)` instead of shadow | Dialogs, sheets, toasts only |
+## Spacing, radius, elevation
+Spacing is a 4 px scale (4, 8, 12, 16, 20, 24, 32, 48). Radius: **cards 22px**, fields 14px, **buttons, chips and nav fully rounded**, sheets 28px. Elevation is one soft warm shadow (`0 6px 18px rgb(110 60 20 / .09)`), with a stronger one for modals and the nav.
 
 ## Motion
-`--dur-fast: 120ms` · `--dur-base: 200ms` · `--dur-slow: 320ms` · `--ease-out: cubic-bezier(.2,0,0,1)` · `--ease-in-out: cubic-bezier(.4,0,.2,1)`.
-Under `prefers-reduced-motion: reduce` all durations become 0 ms except opacity fades (80 ms).
+Fast 180 ms with `cubic-bezier(.2,0,0,1)`. Modals fade and rise 16 px. Everything is disabled under `prefers-reduced-motion`.
 
-## Status tokens (shape + label + colour; all three are required)
-| Status (UI) | Mark shape | Label | Colour | Maps to DB status (planned) |
-|---|---|---|---|---|
-| Active | solid ink dot | Watching | ink | `active` |
-| Waiting for availability | ring (hollow) | Standby | standby | `waiting` |
-| Available | solid dot with ray | Go | go (+ go-wash row) | `available` |
-| Triggered | check in dot | Fired | go | `triggered` |
-| Paused | two bars | Hold | ink-muted | `paused` |
-| Failed | triangle | Fault | fault | `failed` |
-| Expired | dot with strike | Ended | ink-muted | `expired` |
-
-## Component states (apply to every interactive component)
-| State | Rule |
-|---|---|
-| Default | Per component |
-| Hover (`@media (hover:hover)` only) | Surface shifts one step (`--bg` to `--sunken`) or underline appears; never a colour change to a new hue |
-| Focus-visible | 2 px `--focus` ring, 2 px `--bg` gap; never removed |
-| Pressed | Translate 1 px down, no colour change |
-| Disabled | 50% opacity text, `aria-disabled`, no pointer; explain why nearby if the reason isn't obvious |
-| Loading | Label stays, a mono "tick" progress replaces the icon; control is `aria-busy` and ignores repeat taps |
-| Error | `--fault` border + message below with a triangle mark and text |
-| Success | Brief `--go` mark + text; no confetti |
+## Component states
+Default; hover (only where hover exists); `:focus-visible` = 3 px burgundy ring with 2 px offset (cream in dark mode); pressed = 1 px down; disabled = 55% opacity plus `disabled`/`aria-disabled`; loading = spinner inside the button, label kept; error = fault border plus icon plus message linked with `aria-describedby`.

@@ -20,7 +20,7 @@ test('evaluate: price alert', () => {
   const a = { id: 1, type: 'price', item: 'x', cond: '60000' };
   assert.equal(evaluate(a, { price: 59000, open: true }).fire, true);
   assert.match(evaluate(a, { price: 70000, open: true }).note, /70000/);
-  assert.match(evaluate(a, { price: null, open: null }).note, /Could not read/);
+  assert.match(evaluate(a, { price: null, open: null }).note, /could not find a price/);
 });
 test('evaluate: open/stock alert', () => {
   const a = { id: 1, type: 'tickets', item: 'x', cond: '' };

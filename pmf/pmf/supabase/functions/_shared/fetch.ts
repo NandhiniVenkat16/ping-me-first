@@ -1,7 +1,8 @@
 import { guardUrl } from './guard.ts';
+import { parseRetryAfter, type Fetched } from './access.ts';
 import { parseRobots, pathAllowed, type Rule } from './robots.ts';
 
-export const UA = 'OnCueBot/0.1 (+https://example.com/bot)';
+export const UA = 'OnCueBot/0.1 (+https://example.com/bot)'; // replace example.com with your real site so site owners can contact you
 const robotsCache = new Map<string, { at: number; rules: Rule[] | null }>();
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -28,16 +29,25 @@ async function readText(r: Response, max = 5e5): Promise<string> {
   return new TextDecoder().decode(all);
 }
 
-export async function fetchPage(url: string): Promise<string> {
+export type FetchOpts = { etag?: string | null; lastModified?: string | null };
+
+// Returns the response whatever its HTTP status. Throws only for: robots, bad/unsafe address, network, timeout.
+export async function fetchRaw(url: string, o: FetchOpts = {}): Promise<Fetched> {
   let u = url;
   for (let hop = 0; hop < 4; hop++) {
     await guardUrl(u);
     if (!(await robotsAllowed(u))) throw new Error('blocked_by_robots');
-    const r = await fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(10000), headers: { 'user-agent': UA, accept: 'text/html,*/*;q=0.8' } });
+    const headers: Record<string, string> = { 'user-agent': UA, accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8', 'accept-language': 'en' };
+    if (hop === 0 && o.etag) headers['if-none-match'] = o.etag;
+    if (hop === 0 && o.lastModified) headers['if-modified-since'] = o.lastModified;
+    let r: Response;
+    try { r = await fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(10000), headers }); }
+    catch (e) { throw new Error((e as Error).name === 'TimeoutError' ? 'timeout' : 'network'); }
     const loc = r.headers.get('location');
-    if (r.status >= 300 && r.status < 400 && loc) { u = new URL(loc, u).href; continue; }
-    if (!r.ok) throw new Error('http_' + r.status);
-    return await readText(r);
+    if (r.status >= 300 && r.status < 400 && r.status !== 304 && loc) { u = new URL(loc, u).href; continue; }
+    const html = r.status === 304 || !r.body ? '' : await readText(r);
+    const h: Record<string, string> = {}; r.headers.forEach((v, k) => { h[k.toLowerCase()] = v; });
+    return { status: r.status, headers: h, html, finalUrl: u, requestedUrl: url, retryAfterSec: parseRetryAfter(h['retry-after']) };
   }
   throw new Error('too_many_redirects');
 }

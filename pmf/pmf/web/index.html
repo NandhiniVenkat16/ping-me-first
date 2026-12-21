@@ -1,57 +1,27 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>OnCue: Set a condition. Get an alert.</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OnCue: Set a condition. Get an alert.</title>
 <meta name="description" content="OnCue watches prices, bookings and availability for you, and alerts you the moment your condition is met.">
-<meta name="theme-color" content="#F5F2EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0A1122" media="(prefers-color-scheme: dark)">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FDD182" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1F1211" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="description" content="Get a loud alert the moment a price drops or booking opens.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{--bg:#F5F2EA;--card:#FCFBF7;--ink:#11244B;--mut:#4B5B75;--line:#D8D3C4;--acc:#2368F5;--accT:#FFFFFF;--acct:#1B50C9;--soft:#E7EEFC;--ok:#0B6B35;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1122;--card:#121B30;--ink:#E9EEF8;--mut:#9FB0CC;--line:#223052;--acc:#4C86FF;--accT:#0A1122;--acct:#7AA6FF;--soft:#16264A;--ok:#47D98A;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0A1122;--card:#121B30;--ink:#E9EEF8;--mut:#9FB0CC;--line:#223052;--acc:#4C86FF;--accT:#0A1122;--acct:#7AA6FF;--soft:#16264A;--ok:#47D98A;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#app{max-width:440px;margin:0 auto;padding:20px 16px 96px}
-h1{font-size:26px;line-height:1.15;margin:6px 0 4px}h2{font-size:20px;margin:0 0 4px}p{margin:0}
-.mut{color:var(--mut);font-size:14px}.logo{display:block;height:32px;width:auto;margin:2px 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.tile:hover{border-color:var(--acc)}.tile b{display:block;margin-top:6px}.tile span.e{font-size:26px}
-input,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:8px}
-input:focus{outline:2px solid var(--acc);border-color:transparent}
-.btn{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;background:var(--acc);color:var(--accT);cursor:pointer;margin-top:14px}
-.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;cursor:pointer}
-.chip.on{background:var(--acc);color:var(--accT);border-color:var(--acc)}
-.sum{background:var(--soft);border-radius:12px;padding:12px;margin-top:14px;font-size:15px}
-.err{color:#e03131;font-size:14px;margin-top:6px}
-.steps{display:flex;gap:6px;margin:10px 0 16px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--acc)}
-.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--acct)}
-.pill.ok{color:var(--ok)}.list{display:grid;gap:10px;margin-top:14px}
-.sw{position:relative;width:46px;height:28px;flex:none;border:0;border-radius:99px;background:var(--line);cursor:pointer}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}
-.sw.on{background:var(--acc)}.sw.on::after{left:21px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
-nav button{flex:1;max-width:200px;border:0;background:none;font:inherit;color:var(--mut);padding:8px;border-radius:12px;cursor:pointer}
-nav button.on{color:var(--acct);background:var(--soft);font-weight:700}
-#alarm{position:fixed;inset:0;z-index:20;background:var(--acc);color:var(--accT);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
-#alarm[hidden]{display:none}#alarm .bell{font-size:72px;animation:p 1s infinite}
-@keyframes p{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.15) rotate(-8deg)}75%{transform:scale(1.15) rotate(8deg)}}
-@media (prefers-reduced-motion:reduce){#alarm .bell{animation:none}}
-#alarm .big{background:var(--accT);color:var(--acc);border:0;border-radius:18px;padding:18px 24px;font:inherit;font-size:20px;font-weight:800;width:100%;max-width:360px;cursor:pointer}
-#alarm .sm{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
-#alarm .chips{justify-content:center}#alarm .chip{background:rgba(255,255,255,.2);color:inherit;border-color:transparent}
-</style></head><body>
-<div id="app"><p class="mut" style="padding:24px">Loading…</p></div><div id="alarm" hidden></div>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/oncue.css">
+</head>
+<body>
+<div id="app"><p class="page mut">Loading OnCue…</p></div>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="page">OnCue needs JavaScript to run.</p></noscript>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js"></script>
-</body></html>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

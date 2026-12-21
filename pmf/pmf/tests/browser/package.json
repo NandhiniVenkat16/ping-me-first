@@ -1,0 +1,6 @@
+{
+  "name": "oncue-browser-tests",
+  "private": true,
+  "type": "module",
+  "devDependencies": { "puppeteer-core": "^26.3.0", "@sparticuz/chromium": "latest" }
+}
