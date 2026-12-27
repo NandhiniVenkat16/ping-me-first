@@ -19,6 +19,8 @@ begin
   return n is not null;
 end $$;
 revoke execute on function public.take_email_slot(int) from public, anon, authenticated;
+-- Edge Functions use the service-role key; explicitly grant their server-side RPC access.
+grant execute on function public.take_email_slot(int) to service_role;
 
 -- Keeps the 500 MB database small. Run daily by pg_cron.
 create function public.cleanup_old_data() returns void
